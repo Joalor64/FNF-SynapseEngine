@@ -53,16 +53,16 @@ class CrossFade extends FlxSprite
 				antialiasing = false;
 			case 'monster' | 'monster-christmas':
 				color = 0xFF981b3a;
-				antialiasing = ClientPrefs.globalAntialiasing;
+				antialiasing = ClientPrefs.data.globalAntialiasing;
 			case 'pico' | 'pico-player':
 				color = 0xff2c8c00;
 				antialiasing = character.antialiasing;
 			case 'bf' | 'bf-car' | 'bf-christmas':
 				color = 0xFF1b008c;
-				antialiasing = ClientPrefs.globalAntialiasing;
+				antialiasing = ClientPrefs.data.globalAntialiasing;
 			case 'bf-holding-gf':
 				color = FlxG.random.bool(50) ? 0xFF1b008c : 0xFFa5004d;
-				antialiasing = ClientPrefs.globalAntialiasing;
+				antialiasing = ClientPrefs.data.globalAntialiasing;
 			case 'parents-christmas':
 				@:privateAccess
 				var sectionIndex:Int = PlayState.instance.curSection;
@@ -80,11 +80,11 @@ class CrossFade extends FlxSprite
 				antialiasing = false;
 			case 'tankman' | 'tankman-player':
 				color = 0xff000000;
-				antialiasing = ClientPrefs.globalAntialiasing;
+				antialiasing = ClientPrefs.data.globalAntialiasing;
 			default:
 				color = FlxColor.fromRGB(character.healthColorArray[0], character.healthColorArray[1], character.healthColorArray[2]);
 				color = FlxColor.subtract(color, 0x00333333);
-				antialiasing = ClientPrefs.globalAntialiasing;
+				antialiasing = ClientPrefs.data.globalAntialiasing;
 		}
 
 		var fuck = FlxG.random.bool(70);
