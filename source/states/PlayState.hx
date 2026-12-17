@@ -2342,22 +2342,8 @@ class PlayState extends MusicBeatState
 	override public function update(elapsed:Float)
 	{
 		grpCrossFade.update(elapsed);
-		grpCrossFade.forEachDead(function(img:CrossFade)
-		{
-			grpCrossFade.remove(img, true);
-		});
-
 		grpGFCrossFade.update(elapsed);
-		grpGFCrossFade.forEachDead(function(img:CrossFade)
-		{
-			grpGFCrossFade.remove(img, true);
-		});
-
 		grpBFCrossFade.update(elapsed);
-		grpBFCrossFade.forEachDead(function(img:CrossFade)
-		{
-			grpBFCrossFade.remove(img, true);
-		});
 
 		elapsedtime += elapsed;
 
@@ -4054,7 +4040,7 @@ class PlayState extends MusicBeatState
 				{
 					if (ClientPrefs.data.crossFadeMode != 'Off')
 					{
-						new CrossFade(dad, grpCrossFade);
+						spawnCrossFade(grpCrossFade, dad);
 					}
 				}
 			}
@@ -4063,7 +4049,7 @@ class PlayState extends MusicBeatState
 			{
 				if (ClientPrefs.data.crossFadeMode != 'Off')
 				{
-					new CrossFade(dad, grpCrossFade);
+					spawnCrossFade(grpCrossFade, dad);
 				}
 			}
 
@@ -4071,7 +4057,7 @@ class PlayState extends MusicBeatState
 			{
 				if (ClientPrefs.data.crossFadeMode != 'Off')
 				{
-					new CrossFade(gf, grpGFCrossFade, false);
+					spawnCrossFade(grpGFCrossFade, gf, false);
 				}
 			}
 
@@ -4249,29 +4235,17 @@ class PlayState extends MusicBeatState
 			}
 
 			var curSection:Int = Math.floor(curStep / 16);
-			if (SONG.notes[curSection] != null)
-			{
-				if (SONG.notes[curSection].crossFade)
-				{
-					if (ClientPrefs.data.crossFadeMode != 'Off')
-					{
-						new CrossFade(boyfriend, grpBFCrossFade, false);
-					}
-				}
-			}
+			if (SONG.notes[curSection] != null && SONG.notes[curSection].crossFade && ClientPrefs.data.crossFadeMode != 'Off')
+				spawnCrossFade(grpBFCrossFade, boyfriend, false);
 
 			switch (note.noteType)
 			{
 				case 'Cross Fade': // CF note
 					if (ClientPrefs.data.crossFadeMode != 'Off')
-					{
-						new CrossFade(boyfriend, grpBFCrossFade, false);
-					}
+						spawnCrossFade(grpBFCrossFade, boyfriend, false);
 				case 'GF Cross Fade': // GFCF note
 					if (ClientPrefs.data.crossFadeMode != 'Off')
-					{
-						new CrossFade(gf, grpGFCrossFade, false);
-					}
+						spawnCrossFade(grpGFCrossFade, gf, false);
 			}
 
 			if (cpuControlled)
@@ -4391,6 +4365,18 @@ class PlayState extends MusicBeatState
 		var splash:NoteSplash = grpNoteSplashes.recycle(NoteSplash);
 		splash.setupNoteSplash(x, y, data, note, r, g, b);
 		grpNoteSplashes.add(splash);
+	}
+
+	public static function spawnCrossFade(group:FlxTypedGroup<CrossFade>, character:Character, ?isDad:Bool = true):Void
+	{
+		if (group == null || character == null) return;
+		final fade:CrossFade = group.recycle(CrossFade);
+
+		if (!fade.setup(character, isDad))
+		{
+			group.remove(fade, true);
+			fade.destroy();
+		}
 	}
 
 	override function destroy()
