@@ -23,13 +23,13 @@ jobs:
           - target: macos
             title: macOS
             runs-on: macos-15
-            artifact_path: export/release/macos/bin
+            artifact_path: SynapseEngine.tar.gz
             artifact_name: macOSBuild
 
           - target: linux
             title: Linux
             runs-on: ubuntu-latest
-            artifact_path: export/release/linux/bin
+            artifact_path: SynapseEngine.tar.gz
             artifact_name: linuxBuild
 
     name: build${{ matrix.title }}
@@ -52,17 +52,6 @@ jobs:
             export/release/${{ matrix.target }}/obj/
           key: cache-${{ matrix.target }}-release
 
-      - name: Set Cache Status | In Windows
-        id: cache-status-windows
-        if: matrix.target == 'windows'
-        run: echo CACHE_HIT=${{ steps.cache-build-restore.outputs.cache-hit }} | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8
-        shell: powershell
-
-      - name: Set Cache Status | In Unix
-        id: cache-status-unix
-        if: matrix.target != 'windows'
-        run: echo "CACHE_HIT=${{ steps.cache-build-restore.outputs.cache-hit }}" >> $GITHUB_ENV
-
       - name: Install dependencies
         if: matrix.target == 'linux'
         run: |
@@ -70,7 +59,19 @@ jobs:
           sudo apt-get install libvlccore-dev
 
       - name: Installing Libraries
-        run: haxe --interp -cp ./actions/libs-installer -D analyzer-optimize -main Main
+        run: |
+          haxe --interp -cp ./actions/libs-installer -D analyzer-optimize -main Main
+          haxelib run libhxcpp setup
+
+      - name: Setup hxcpp
+        if: steps.cache-libs.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          cd "$(haxelib libpath libhxcpp)"
+          if [ ! -f hxcpp.n ]; then
+            cd tools/hxcpp
+            haxe compile.hxml
+          fi
 
       - name: Patch hxcpp zlib (macOS)
         if: matrix.target == 'macos'
@@ -78,9 +79,6 @@ jobs:
           for f in .haxelib/hxcpp/*/project/thirdparty/zlib-*/zutil.h; do
             perl -pi -e 's/#if defined\(MACOS\) \|\| defined\(TARGET_OS_MAC\)/#if defined(MACOS)/' "$f"
           done
-
-      - name: Create Version Tag
-        run: echo "${{ github.run_id }}" > VERSION
 
       - name: Compile
         run: haxelib run lime build ${{ matrix.target }}
@@ -100,9 +98,9 @@ jobs:
             export/release/${{ matrix.target }}/obj/
           key: cache-${{ matrix.target }}-release
 
-      - name: Tar files (macOS)
-        if: matrix.target == 'macos'
-        run: tar -zcvf SynapseEngine.tar.gz export/release/macos/bin
+      - name: Tar files (macOS/Linux)
+        if: matrix.target == 'macos' || matrix.target == 'linux'
+        run: tar -zcvf SynapseEngine.tar.gz -C export/release/${{ matrix.target }} bin
 
       - name: Upload Artifact
         uses: actions/upload-artifact@main

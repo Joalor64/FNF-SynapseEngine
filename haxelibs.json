@@ -32,9 +32,8 @@
       "url": "https://github.com/Dot-Stuff/flxanimate"
     },
     {
-      "name": "hxcpp",
-      "type": "haxelib",
-      "version": "4.3.2"
+      "name": "libhxcpp",
+      "type": "haxelib"
     },
     {
       "name": "hxcpp-debug-server",

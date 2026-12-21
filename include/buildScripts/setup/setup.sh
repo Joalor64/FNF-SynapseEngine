@@ -5,4 +5,5 @@
 cd "$(dirname "$0")/../../.." || exit 1
 echo Installing dependencies
 haxe -cp ./actions/libs-installer -D analyzer-optimize -main Main --interp
+haxelib run libhxcpp setup
 echo Finished!
